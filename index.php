@@ -7,9 +7,9 @@ require_once('libraries/models/Article.php');
 $model = new Article();
 
 /**
- * Récupération des articles
+ * Récupération des articles, du plus récent au plus ancien
  */
-$articles = $model->findAll();
+$articles = $model->findAll("created_at DESC");
 
 /**
  * Affichage
