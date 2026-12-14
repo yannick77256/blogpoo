@@ -12,7 +12,6 @@ function getPdo() {
 
     return $pdo;
 }
-
 /**
  * Retourne la liste des articles, du plus récent au plus ancien
  */

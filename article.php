@@ -2,6 +2,11 @@
 
 require_once('libraries/database.php');
 require_once('libraries/utils.php');
+require_once('libraries/models/Article.php');
+require_once('libraries/models/Comment.php');
+
+$articleModel = new Article();
+$commentModel = new Comment();
 
 /**
  * 1. Récupération du param "id" et vérification de celui-ci
@@ -19,12 +24,12 @@ if (!$article_id) {
 /**
  * 2. Récupération de l'article
  */
-$article = findArticle($article_id);
+$article = $articleModel->find($article_id);
 
 /**
  * 3. Récupération des commentaires de l'article
  */
-$commentaires = findAllComments($article_id);
+$commentaires = $commentModel->findAllWithArticle($article_id);
 
 /**
  * 4. Affichage
