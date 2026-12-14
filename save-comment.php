@@ -8,11 +8,13 @@
  * Sinon, on va sauver les informations
  * 
  * Pour sauvegarder les informations, ce serait bien qu'on soit sur que l'article qu'on essaye de commenter existe
- * Il faudra donc faire une première requête pour s'assurer que l'article existe
  * Ensuite on pourra intégrer le commentaire
  * 
  * Et enfin on pourra rediriger l'utilisateur vers l'article en question
  */
+
+require_once('libraries/database.php');
+require_once('libraries/utils.php');
 
 /**
  * 1. On vérifie que les données ont bien été envoyées en POST
@@ -46,30 +48,19 @@ if (!$author || !$article_id || !$content) {
 
 /**
  * 2. Vérification que l'id de l'article pointe bien vers un article qui existe
- * Ca nécessite une connexion à la base de données puis une requête qui va aller chercher l'article en question
- * Si rien ne revient, on affiche une erreur!
- * 
- * Attention, on précise ici deux options :
- * - Le mode d'erreur : le mode exception permet à PDO de nous prévenir violemment quand on fait une erreur ;-)
- * - Le mode d'exploitation : FETCH_ASSOC veut dire qu'on exploitera les données sous la forme de tableaux associatifs
- * 
- * PS : Ca fait plusieurs fois qu'on écrit ces lignes pour se connecter ?! 
  */
-require_once('libraries/database.php');
-require_once('libraries/utils.php');
-$pdo = getPdo();
+$article = findArticle($article_id);
 
-$query = $pdo->prepare('SELECT * FROM articles WHERE id = :article_id');
-$query->execute(['article_id' => $article_id]);
-
-// Si rien n'est revenu, on fait une erreur
-if ($query->rowCount() === 0) {
+if (!$article) {
     die("Attention ! L'article $article_id n'existe !");
 }
 
-// 3. Insertion du commentaire
-$query = $pdo->prepare('INSERT INTO comments SET author = :author, content = :content, article_id = :article_id, created_at = NOW()');
-$query->execute(compact('author', 'content', 'article_id'));
+/**
+ * 3. Insertion du commentaire
+ */
+insertComment($author, $content, $article_id);
 
-// 4. Redirection vers l'article en question :
+/**
+ * 4. Redirection vers l'article en question
+ */
 redirect('article.php?id=' . $article_id);
